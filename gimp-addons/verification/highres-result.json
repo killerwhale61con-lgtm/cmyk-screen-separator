@@ -1,0 +1,29 @@
+{
+  "version": "3.2.8",
+  "stage": "complete",
+  "poster": {
+    "size": [
+      14031,
+      19843
+    ],
+    "ppi": 1200,
+    "colors": 5,
+    "rare_one_pixel_white": true,
+    "seconds": 28.55168549999962
+  },
+  "cmyk": {
+    "size": [
+      9921,
+      14031
+    ],
+    "ppi": 1200,
+    "seconds": 61.86410230000001,
+    "bytes": {
+      "C": 544410,
+      "M": 544339,
+      "Y": 544339,
+      "K": 544339
+    }
+  },
+  "success": true
+}

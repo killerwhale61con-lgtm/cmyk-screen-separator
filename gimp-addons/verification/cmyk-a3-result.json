@@ -1,0 +1,46 @@
+{
+  "version": "3.2.8",
+  "input_sample": [
+    72,
+    140,
+    200
+  ],
+  "seconds": 86.84132970000064,
+  "size": [
+    14031,
+    19843
+  ],
+  "ppi": 1200,
+  "channels": {
+    "C": {
+      "angle": 45,
+      "jpeg_bytes": 242376326,
+      "jpeg_reload_size_ppi": true,
+      "min": 0,
+      "max": 255
+    },
+    "M": {
+      "angle": 75,
+      "jpeg_bytes": 311828380,
+      "jpeg_reload_size_ppi": true,
+      "min": 0,
+      "max": 255
+    },
+    "Y": {
+      "angle": 0,
+      "jpeg_bytes": 1088079,
+      "jpeg_reload_size_ppi": true,
+      "min": 255,
+      "max": 255
+    },
+    "K": {
+      "angle": 45,
+      "jpeg_bytes": 294663829,
+      "jpeg_reload_size_ppi": true,
+      "min": 0,
+      "max": 255
+    }
+  },
+  "success": true,
+  "note": "RGB(72,140,200)はYインク量0のためY版は白。C/M/K版の網点を確認。"
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "plugin": "screen-separation",
+    "sha256": "2A19D132D1C6962404902BF21558655A3A881074D5ECF95DE193CCA940695775",
+    "installed_source_identical": true
+  },
+  {
+    "plugin": "five-color-slots",
+    "sha256": "6E5C2BC7DC0794A464D8E6A2F6D33E2E1BEA957A7A91AD80F806D182FCF63622",
+    "installed_source_identical": true
+  }
+]

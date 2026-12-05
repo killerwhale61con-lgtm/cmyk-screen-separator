@@ -1,0 +1,12 @@
+色分解ツール (2026-12-04)
+SPDX-License-Identifier: GPL-3.0-or-later
+
+GIMP Pythonプラグインとして新規実装。
+CMYK処理のAPI呼び出しと手順は、ユーザーの既存CMYK Screen Separator
+worker.py（GPL-3.0-or-later）を再利用・改変しています。
+既存ソースの場所：Documents/Codex/2026-11-23/windows-11-gimp-cmyk4-4-pc/outputs/GimpCmyk/worker.py
+変更点：GIMP内メニュー、色別角度45/75/0/45、C.jpeg等の命名、
+ポスタリゼーション全色分離、透明度復元、例外回収、タイル処理、日本語UI。
+
+GIMP本体・PhotoGIMP・ユーザーの画像データは配布物に含みません。
+GIMPおよびPhotoGIMPの公式プラグインではありません。

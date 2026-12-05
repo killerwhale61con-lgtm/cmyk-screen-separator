@@ -1,0 +1,62 @@
+{
+  "version": "3.2.8",
+  "poster_seconds": 0.1837868000002345,
+  "poster": {
+    "colors": 27,
+    "names": [
+      "黒",
+      "暗い青",
+      "青",
+      "暗い緑",
+      "暗い水色",
+      "青（2）",
+      "緑",
+      "緑（2）",
+      "水色",
+      "暗い赤",
+      "暗い紫",
+      "青紫",
+      "暗い黄",
+      "灰色",
+      "薄い青",
+      "黄緑",
+      "薄い緑",
+      "薄い水色",
+      "赤",
+      "赤紫",
+      "紫",
+      "橙色",
+      "桃色",
+      "薄い紫",
+      "黄",
+      "薄い黄",
+      "白"
+    ],
+    "alpha_exact": true,
+    "source_unchanged": true,
+    "offsets": true,
+    "selection_ignored": true,
+    "reconstruct_exact": true
+  },
+  "cmyk_seconds": 1.308295800000451,
+  "cmyk": {
+    "files": [
+      "C.jpeg",
+      "M.jpeg",
+      "Y.jpeg",
+      "K.jpeg"
+    ],
+    "size": [
+      128,
+      96
+    ],
+    "ppi": 1200,
+    "angles": [
+      45,
+      75,
+      0,
+      45
+    ]
+  },
+  "success": true
+}

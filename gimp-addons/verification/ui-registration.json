@@ -1,0 +1,8 @@
+{
+  "version": "3.2.8",
+  "procedures": {
+    "python-fu-screen-cmyk": true,
+    "python-fu-screen-poster": true
+  },
+  "image_id": 1
+}

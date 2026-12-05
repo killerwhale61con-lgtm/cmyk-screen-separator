@@ -1,0 +1,51 @@
+{
+  "stage": "after separate",
+  "150": {
+    "colors": 27,
+    "rollback": true,
+    "alpha_preserved": true
+  },
+  "200": {
+    "colors": 27,
+    "rollback": true,
+    "alpha_preserved": true
+  },
+  "650": {
+    "colors": 27,
+    "rollback": true,
+    "alpha_preserved": true
+  },
+  "750": {
+    "colors": 27,
+    "rollback": true,
+    "alpha_preserved": true
+  },
+  "cmyk_reference": [
+    {
+      "channel": "C",
+      "angle": 45.0,
+      "inversion_exact": true,
+      "reference_pixel_match": true
+    },
+    {
+      "channel": "M",
+      "angle": 75.0,
+      "inversion_exact": true,
+      "reference_pixel_match": true
+    },
+    {
+      "channel": "Y",
+      "angle": 0.0,
+      "inversion_exact": true,
+      "reference_pixel_match": true
+    },
+    {
+      "channel": "K",
+      "angle": 45.0,
+      "inversion_exact": true,
+      "reference_pixel_match": true
+    }
+  ],
+  "overwrite_prevented": true,
+  "success": true
+}

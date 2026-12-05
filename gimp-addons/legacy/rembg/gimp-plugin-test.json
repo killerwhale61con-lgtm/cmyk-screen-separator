@@ -1,0 +1,17 @@
+{
+  "registered": true,
+  "runs": [
+    {
+      "destructive": false,
+      "status": "3",
+      "has_mask": true,
+      "export_status": "3"
+    },
+    {
+      "destructive": true,
+      "status": "3",
+      "has_mask": false,
+      "export_status": "3"
+    }
+  ]
+}
