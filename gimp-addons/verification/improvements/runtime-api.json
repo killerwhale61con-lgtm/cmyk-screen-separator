@@ -1,0 +1,84 @@
+{
+  "version": "3.2.8",
+  "gegl": [
+    0,
+    4,
+    72
+  ],
+  "newsprint": [
+    {
+      "name": "color-model",
+      "nick": "Color Model",
+      "blurb": "How many inks to use just black, rg, rgb (additive), or cmyk",
+      "default": "black-on-white",
+      "min": "",
+      "max": ""
+    },
+    {
+      "name": "pattern",
+      "nick": "Black pattern",
+      "blurb": "Halftoning/dot pattern to use",
+      "default": "line",
+      "min": "",
+      "max": ""
+    },
+    {
+      "name": "period",
+      "nick": "Black period",
+      "blurb": "The number of pixels across one repetition of a base pattern at base resolution.",
+      "default": "12.0",
+      "min": "0.0",
+      "max": "200.0"
+    },
+    {
+      "name": "angle",
+      "nick": "Black angle",
+      "blurb": "Angle offset for patterns",
+      "default": "75.0",
+      "min": "-180.0",
+      "max": "180.0"
+    },
+    {
+      "name": "aa-samples",
+      "nick": "Anti-alias oversampling factor",
+      "blurb": "Number of samples that are averaged for antialiasing the result.",
+      "default": "16",
+      "min": "1",
+      "max": "128"
+    },
+    {
+      "name": "turbulence",
+      "nick": "Turbulence",
+      "blurb": "Color saturation dependent compression of period",
+      "default": "0.0",
+      "min": "0.0",
+      "max": "1.0"
+    },
+    {
+      "name": "blocksize",
+      "nick": "Blocksize",
+      "blurb": "Number of periods per tile, this tiling avoids high frequency anomaly that angle boost causes",
+      "default": "-1.0",
+      "min": "-1.0",
+      "max": "64.0"
+    },
+    {
+      "name": "angleboost",
+      "nick": "Angle boost",
+      "blurb": "Multiplication factor for desired rotation of the local space for texture, the way this is computed makes it weak for desaturated colors and possibly stronger where there is color.",
+      "default": "0.0",
+      "min": "0.0",
+      "max": "4.0"
+    }
+  ],
+  "Palette.new": "new(name:str) -> Gimp.Palette",
+  "Palette.add_entry": "add_entry(self, entry_name:str=None, color:Gegl.Color) -> bool, entry_num:int",
+  "Palette.get_entry_color": "get_entry_color(self, entry_num:int) -> Gegl.Color",
+  "Palette.set_entry_color": "set_entry_color(self, entry_num:int, color:Gegl.Color) -> bool",
+  "Palette.get_colors": "get_colors(self) -> list",
+  "Layer.copy": "copy(self) -> Gimp.Layer",
+  "Layer.create_mask": "create_mask(self, mask_type:Gimp.AddMaskType) -> Gimp.LayerMask",
+  "Layer.set_offsets": "set_offsets(self, offx:int, offy:int) -> bool",
+  "Drawable.desaturate": "desaturate(self, desaturate_mode:Gimp.DesaturateMode) -> bool",
+  "Selection.is_empty": "is_empty(image:Gimp.Image) -> bool"
+}

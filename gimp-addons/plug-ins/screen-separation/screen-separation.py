@@ -243,6 +243,111 @@ def cmyk_separate(image, width, height, ppi, directory, show=True):
         if tmp is not None: tmp.delete()
         shutil.rmtree(stage)
 
+def grayscale_screen(image, source, period=7.0, quality=1, angle=45.0):
+    """Process an isolated copy, insert only on success; selection becomes a mask.
+
+    No changes to source pixels, visibility, selection, dimensions or resolution.
+    Existing layer masks and live filters are baked only in the working copy.
+    """
+    if not isinstance(source, Gimp.Layer) or source.is_group():
+        raise ValueError('通常の画像レイヤーを1枚選択してください。')
+    if not 1 <= period <= 200 or not 1 <= quality <= 128 or not -180 <= angle <= 180:
+        raise ValueError('周期1～200 px、品質1～128、角度−180～180°で指定してください。')
+    tmp = Gimp.Image.new_with_precision(source.get_width(), source.get_height(),
+                                        image.get_base_type(), image.get_precision())
+    result = None
+    selected = image.get_selected_layers()
+    image.undo_group_start()
+    try:
+        tmp.undo_disable()
+        layer = Gimp.Layer.new_from_drawable(source, tmp)
+        tmp.insert_layer(layer, None, 0)
+        layer.set_offsets(0, 0)
+        layer.set_lock_content(False)
+        layer.set_lock_alpha(False)
+        if layer.get_mask() is not None:
+            layer.remove_mask(Gimp.MaskApplyMode.APPLY)
+        layer.merge_filters()
+        original_alpha = layer.get_buffer().dup()
+        # Native desaturate uses luminance, not the currently selected ink hue.
+        if image.get_base_type() == Gimp.ImageBaseType.RGB:
+            if not layer.desaturate(Gimp.DesaturateMode.LUMINANCE):
+                raise RuntimeError('脱色に失敗しました。')
+        filt = Gimp.DrawableFilter.new(layer, 'gegl:newsprint', '単色網点')
+        cfg = filt.get_config()
+        for key, value in {'color-model':'black-on-white', 'pattern':'circle',
+                           'period':float(period), 'aa-samples':int(quality),
+                           'angle':float(angle), 'turbulence':0.0,
+                           'blocksize':-1.0, 'angleboost':0.0}.items():
+            cfg.set_property(key, value)
+            if cfg.get_property(key) != value:
+                raise RuntimeError('新聞印刷設定の不一致：'+key)
+        filt.update()
+        layer.merge_filter(filt)
+        # GEGL operations use float intermediates. Restore alpha byte for byte,
+        # including sub-8-bit and double-precision values.
+        buffer = layer.get_buffer()
+        for y in range(0, layer.get_height(), 128):
+            for x in range(0, layer.get_width(), 256):
+                area = rectangle(x,y,min(256,layer.get_width()-x),min(128,layer.get_height()-y))
+                rgba = bytearray(buffer.get(area,1.0,FORMAT,Gegl.AbyssPolicy.NONE))
+                alpha = bytes(original_alpha.get(area,1.0,FORMAT,Gegl.AbyssPolicy.NONE))
+                for byte in range(24,32): rgba[byte::32] = alpha[byte::32]
+                buffer.set(area,FORMAT,bytes(rgba))
+        buffer.flush()
+        layer.update(0,0,layer.get_width(),layer.get_height())
+        result = Gimp.Layer.new_from_drawable(layer, image)
+        image.insert_layer(result, source.get_parent(), image.get_item_position(source))
+        result.set_offsets(*source.get_offsets()[-2:])
+        result.set_name('グレースケール網点')
+        result.set_visible(True)
+        if not Gimp.Selection.is_empty(image):
+            mask = result.create_mask(Gimp.AddMaskType.SELECTION)
+            if not result.add_mask(mask):
+                raise RuntimeError('選択範囲マスクの追加に失敗しました。')
+        image.set_selected_layers([result])
+        return result
+    except Exception:
+        if result is not None and result.is_valid():
+            image.remove_layer(result)
+        image.set_selected_layers(selected)
+        raise
+    finally:
+        tmp.delete()
+        image.undo_group_end()
+        Gimp.displays_flush()
+
+def grayscale_dialog():
+    gi.require_version('Gtk', '3.0')
+    gi.require_version('GimpUi', '3.0')
+    from gi.repository import Gtk, GimpUi
+    GimpUi.init('screen-separation')
+    dialog = Gtk.Dialog(title='単色網点（グレースケール）', modal=True)
+    dialog.add_button('キャンセル', Gtk.ResponseType.CANCEL)
+    dialog.add_button('複製して実行', Gtk.ResponseType.OK)
+    grid = Gtk.Grid(column_spacing=12, row_spacing=10, margin=16)
+    dialog.get_content_area().add(grid)
+    spins=[]
+    for row,(label,lo,hi,value) in enumerate([
+            ('周期（px）',1,200,7),('品質（AAサンプル数）',1,128,1),
+            ('角度（度）',-180,180,45)]):
+        spin=Gtk.SpinButton.new_with_range(lo,hi,1)
+        spin.set_value(value)
+        grid.attach(Gtk.Label(label=label,xalign=0),0,row,1,1)
+        grid.attach(spin,1,row,1,1)
+        spins.append(spin)
+    def preset(button):
+        for spin,value in zip(spins,[7,16,45]): spin.set_value(value)
+    button=Gtk.Button(label='比較用：周期7・品質16・45°')
+    button.connect('clicked',preset)
+    grid.attach(button,0,3,2,1)
+    grid.attach(Gtk.Label(label='円形・黒／白。選択範囲は結果のマスクに使用。\n元レイヤーと選択範囲を保持します。前景色は変更しません。\n100%表示で評価してください。品質1は輪郭が二値になります。',xalign=0),0,4,2,1)
+    dialog.show_all()
+    response=dialog.run()
+    values=(spins[0].get_value(),spins[1].get_value_as_int(),spins[2].get_value())
+    dialog.destroy()
+    return values if response == Gtk.ResponseType.OK else None
+
 def cmyk_dialog(image):
     gi.require_version('Gtk', '3.0')
     gi.require_version('GimpUi', '3.0')
@@ -290,7 +395,16 @@ def cmyk_dialog(image):
 def run(procedure, run_mode, image, drawables, config, data):
     try:
         Gegl.init(None)
-        if data == 'poster':
+        if data == 'gray':
+            if len(drawables) != 1: raise ValueError('画像レイヤーを1枚だけ選択してください。')
+            if run_mode == Gimp.RunMode.INTERACTIVE:
+                args = grayscale_dialog()
+                if args is None: return procedure.new_return_values(Gimp.PDBStatusType.CANCEL, GLib.Error())
+            else:
+                args = tuple(config.get_property(k) for k in ('period','quality','angle'))
+            Gimp.progress_init('単色網点（グレースケール）')
+            grayscale_screen(image,drawables[0],*args)
+        elif data == 'poster':
             if len(drawables) != 1: raise ValueError('画像レイヤーを1枚だけ選択してください。')
             Gimp.progress_init('全色を抽出しています（レベル3）')
             poster_separate(image, drawables[0])
@@ -314,18 +428,23 @@ def run(procedure, run_mode, image, drawables, config, data):
 
 class ScreenSeparation(Gimp.PlugIn):
     def do_query_procedures(self):
-        return ['python-fu-screen-cmyk', 'python-fu-screen-poster']
+        return ['python-fu-screen-cmyk', 'python-fu-screen-poster', 'python-fu-screen-gray']
     def do_set_i18n(self, name):
         return False, None, None
     def do_create_procedure(self, name):
-        mode = 'poster' if name.endswith('poster') else 'cmyk'
+        mode = name.rsplit('-',1)[-1]
         proc = Gimp.ImageProcedure.new(self, name, Gimp.PDBProcType.PLUGIN, run, mode)
         proc.set_image_types('RGB*, GRAY*')
         proc.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
-        proc.set_menu_label('ポスタリゼーション色分解' if mode == 'poster' else 'CMYK4色分解…')
+        proc.set_menu_label({'poster':'ポスタリゼーション色分解', 'gray':'単色網点（グレースケール）…', 'cmyk':'CMYK4色分解…'}[mode])
         proc.add_menu_path('<Image>/色分解ツール')
         proc.set_documentation('シルクスクリーン印刷向け色分解', '元画像を保持して色別レイヤーを作成します。', name)
         proc.set_attribution('Codex', 'GPL-3.0-or-later', '2026')
+        if mode == 'gray':
+            flags = GObject.ParamFlags.READWRITE
+            proc.add_double_argument('period','周期（px）','基準解像度での1周期の画素数',1,200,7,flags)
+            proc.add_int_argument('quality','品質','アンチエイリアスの平均サンプル数',1,128,1,flags)
+            proc.add_double_argument('angle','角度（度）','網点の回転角',-180,180,45,flags)
         if mode == 'cmyk':
             flags = GObject.ParamFlags.READWRITE
             proc.add_int_argument('width','幅（px）','0で元の幅',0,100000,0,flags)

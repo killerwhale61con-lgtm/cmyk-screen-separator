@@ -1,0 +1,50 @@
+{
+  "environment": "Windows Microsoft Store GIMP 3.2.8 / PhotoGIMP / GEGL 0.4.72",
+  "date_jst": "2026-12-05",
+  "baseline": {
+    "left_width": 66,
+    "right_width": 443,
+    "tool_options_location": "right dock tab",
+    "five_colors": "floating window, no reopen menu"
+  },
+  "new_layer_shortcut": {
+    "assigned": "Ctrl+Alt+A",
+    "conflicts_checked": "explicit PhotoGIMP actions and commented GIMP defaults",
+    "ui_new_layer_dialog_opened": true,
+    "normal_exit_setting_retained": true,
+    "shortcut_triggered_new_layer_dialog_after_restart": true
+  },
+  "five_color_dock": {
+    "implementation": "native gimp-palette-editor + existing five-row picker, synchronized with GIMP 3 Palette API",
+    "startup_left_dock_observed": true,
+    "normal_exit_and_restart_left_dock_observed": true,
+    "left_width": 260,
+    "right_dock_original_tabs_preserved": true,
+    "native_tab_closed_and_reopened_without_restart": true,
+    "reopen_path": "Windows > Dockable Dialogs > Palettes, double-click five-color swatch",
+    "reopen_can_choose_right_dock": true,
+    "redock_with_automation_verified": false,
+    "redock_alternative": "Startup left layout is implemented; manual tab docking instructions documented. A left Palettes browser tab is also retained.",
+    "five_row_picker_menu_opened_closed_and_reopened": true,
+    "all_five_values_preserved": true
+  },
+  "grayscale": {
+    "menu_registered": true,
+    "interactive_dialog_defaults_observed": [7, 1, 45],
+    "synthetic_color_test_run_from_menu": true,
+    "result_layer_name": "グレースケール網点",
+    "original_layer_retained": true,
+    "undo_once_restored_one_original_layer": true,
+    "non_destructive_precision_tests": "runtime-tests.json"
+  },
+  "legacy_separations": {
+    "regression_passed": true,
+    "evidence": "legacy-regression.json"
+  },
+  "limitations": [
+    "Original attachment file unavailable; startup screen and synthetic comparisons inspected. Original artwork filter settings were not modified.",
+    "No physical print or mesh test performed.",
+    "G'MIC-Qt researched from official distribution and license; not installed or run.",
+    "Isolated no-interface GTK test emitted a missing theme.css warning; tests passed. Actual PhotoGIMP UI loaded correctly."
+  ]
+}

@@ -4,6 +4,7 @@ import json
 import math
 import os
 import sys
+import time
 from pathlib import Path
 import gi
 gi.require_version('Gimp', '3.0')
@@ -11,6 +12,9 @@ gi.require_version('GimpUi', '3.0')
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gegl', '0.4')
 from gi.repository import Gimp, GimpUi, Gtk, Gdk, Gegl, GLib
+
+PALETTE_NAME = 'PhotoGIMP 五色スロット'
+VERSION = '2.0.0'
 
 
 class GimpKeyboardFocus:
@@ -86,6 +90,11 @@ class Slots:
         self.areas = []
         self.status = None
         self.keyboard_focus = None
+        self.palette = None
+        self.window = None
+        self.closed = True
+        self.request_path = self.path.with_name('five-color-slots-show.request')
+        self.last_request = self.request_path.read_text() if self.request_path.exists() else ''
         if self.path.exists():
             data = json.loads(self.path.read_text(encoding='utf-8'))
             colors = data['colors']
@@ -103,6 +112,39 @@ class Slots:
         temporary = self.path.with_suffix('.json.tmp')
         temporary.write_text(json.dumps({'version': 1, 'colors': self.colors, 'position': self.position}, indent=2), encoding='utf-8')
         os.replace(temporary, self.path)
+
+    def ensure_palette(self):
+        palette = Gimp.Palette.get_by_name(PALETTE_NAME)
+        if palette is None:
+            palette = Gimp.Palette.new(PALETTE_NAME)
+        if not palette.is_editable() or palette.get_color_count() not in (0, 5):
+            raise ValueError('同名パレットが五色用ではありません。既存パレットは変更しません。')
+        self.palette = palette
+        if palette.get_color_count() == 0:
+            for i in range(5): palette.add_entry(f'色 {i+1}', self.color(i))
+        else:
+            for i in range(5): palette.set_entry_color(i, self.color(i))
+        palette.set_columns(1)
+        if not self.path.exists(): self.save()
+        return palette
+
+    def sync_palette(self):
+        try:
+            request = self.request_path.read_text() if self.request_path.exists() else ''
+            if request != self.last_request:
+                self.last_request = request
+                self.show()
+        except OSError:
+            pass
+        # Changes made with the native dock editor are retained in the JSON too.
+        if self.palette and self.palette.is_valid() and self.palette.get_color_count() == 5:
+            colors = [list(self.palette.get_entry_color(i).get_rgba()) for i in range(5)]
+            if any(abs(a-b)>1e-6 for c,d in zip(colors,self.colors) for a,b in zip(c,d)):
+                self.colors = colors
+                for i, area in enumerate(self.areas): area.set_color(self.color(i))
+                try: self.save()
+                except OSError as error: Gimp.message('五色の保存に失敗: '+str(error))
+        return True
 
     def use(self, button, index):
         if not Gimp.context_set_foreground(self.color(index)):
@@ -122,6 +164,8 @@ class Slots:
         if not Gimp.context_set_foreground(color):
             raise RuntimeError('前景色の設定に失敗しました')
         self.colors[index] = list(color.get_rgba())
+        if self.palette:
+            self.palette.set_entry_color(index, color)
         if self.areas:
             self.areas[index].set_color(color)
         try:
@@ -135,6 +179,11 @@ class Slots:
             GLib.idle_add(self.return_to_gimp)
 
     def show(self):
+        self.closed = False
+        if self.window is not None:
+            self.window.show_all()
+            self.window.present()
+            return
         GimpUi.init('five-color-slots')
         if os.name == 'nt':
             self.keyboard_focus = GimpKeyboardFocus()
@@ -188,7 +237,7 @@ class Slots:
 
     def sync_visibility(self):
         self.keyboard_focus.remember()
-        visible = self.keyboard_focus.gimp_is_active()
+        visible = not self.closed and self.keyboard_focus.gimp_is_active()
         if visible != self.window.get_visible():
             # set_focus_on_map(False) prevents reappearance from stealing input.
             self.window.set_visible(visible)
@@ -205,17 +254,29 @@ class Slots:
         return False
 
     def close(self, *args):
-        Gtk.main_quit()
-        return False
+        self.closed = True
+        self.window.hide()
+        return True
 
 
 class FiveColorSlots(Gimp.PlugIn):
+    def do_set_i18n(self, name):
+        return False, None, None
+
     def do_query_procedures(self):
-        return ['extension-five-color-slots']
+        return ['extension-five-color-slots', 'photo-five-color-slots-show']
 
     def do_create_procedure(self, name):
+        if name == 'photo-five-color-slots-show':
+            procedure = Gimp.ImageProcedure.new(self, name, Gimp.PDBProcType.PLUGIN, self.request_show, None)
+            procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.ALWAYS)
+            procedure.set_menu_label('五色パネル：編集・スポイト…')
+            procedure.set_documentation('五色パネルを再表示', '閉じた五行スポイトを再起動せず開きます。常設タブはウィンドウ→ドッキング可能なダイアログ→パレットから五色の見本をダブルクリック。',name)
+            procedure.set_attribution('Local customization','GPL-3.0-or-later','2026')
+            procedure.add_menu_path('<Image>/色分解ツール')
+            return procedure
         procedure = Gimp.Procedure.new(self, name, Gimp.PDBProcType.PERSISTENT, self.run, None)
-        procedure.set_documentation('5色スロット', '起動時に5色のフローティングパネルを表示します。', name)
+        procedure.set_documentation('5色スロット', '標準パレットドックと五行スポイトを同期します。', name)
         procedure.set_attribution('Local customization', 'Local customization', '2026')
         return procedure
 
@@ -231,15 +292,24 @@ class FiveColorSlots(Gimp.PlugIn):
         self.persistent_enable()
         stage('persistent enabled')
         try:
+            GimpUi.init('five-color-slots')
             self.panel = Slots()
             stage('state loaded')
-            self.panel.show()
-            stage('window shown')
+            self.panel.ensure_palette()
+            GLib.timeout_add(500, self.panel.sync_palette)
+            stage('native palette and reopen menu ready')
             Gtk.main()
         except Exception as error:
             Gimp.message(f'5色スロット: {error}')
             return procedure.new_return_values(Gimp.PDBStatusType.EXECUTION_ERROR, GLib.Error(str(error)))
         return procedure.new_return_values(Gimp.PDBStatusType.SUCCESS, GLib.Error())
+
+    def request_show(self, procedure, run_mode, image, drawables, config, data):
+        try:
+            (Path(Gimp.directory())/'five-color-slots-show.request').write_text(str(time.time_ns()))
+            return procedure.new_return_values(Gimp.PDBStatusType.SUCCESS, GLib.Error())
+        except Exception as error:
+            return procedure.new_return_values(Gimp.PDBStatusType.EXECUTION_ERROR, GLib.Error(str(error)))
 
 
 if __name__ == '__main__':

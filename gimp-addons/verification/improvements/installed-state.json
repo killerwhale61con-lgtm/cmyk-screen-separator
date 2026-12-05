@@ -1,0 +1,16 @@
+{
+  "gimp": "3.2.8",
+  "gegl": "0.4.72",
+  "profile": "%APPDATA%/GIMP/3.2",
+  "base_commit": "9495a9929f18843a977517acbb2d265d4cebe2a4",
+  "new_layer_shortcut": "Ctrl+Alt+A",
+  "source_hashes": {
+    "screen-separation": "4DE3C386D0E018E51072C3EE62C5D848AC5D3EAF007028DC688DE125A91A3C2E",
+    "five-color-slots": "1A71829C6CB2B8DC5000AE39127231CCDA1C7CECA6E75FD130ED6D4F44960300"
+  },
+  "toolrc_unchanged": true,
+  "shortcut_changes": [
+    "=> (action \"layers-new\" \"<Primary><Alt>a\")"
+  ],
+  "five_colors_preserved": true
+}

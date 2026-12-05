@@ -1,0 +1,51 @@
+{
+  "version": "3.2.8",
+  "150": {
+    "source_unchanged": true,
+    "selection_unchanged": true,
+    "intrinsic_alpha_exact": true,
+    "selection_mask": true,
+    "offset_size_ppi_unchanged": true,
+    "foreground_unchanged": true,
+    "quality1_binary": true,
+    "quality16_levels": 6
+  },
+  "200": {
+    "source_unchanged": true,
+    "selection_unchanged": true,
+    "intrinsic_alpha_exact": true,
+    "selection_mask": true,
+    "offset_size_ppi_unchanged": true,
+    "foreground_unchanged": true,
+    "quality1_binary": true,
+    "quality16_levels": 6
+  },
+  "650": {
+    "source_unchanged": true,
+    "selection_unchanged": true,
+    "intrinsic_alpha_exact": true,
+    "selection_mask": true,
+    "offset_size_ppi_unchanged": true,
+    "foreground_unchanged": true,
+    "quality1_binary": true,
+    "quality16_levels": 6
+  },
+  "750": {
+    "source_unchanged": true,
+    "selection_unchanged": true,
+    "intrinsic_alpha_exact": true,
+    "selection_mask": true,
+    "offset_size_ppi_unchanged": true,
+    "foreground_unchanged": true,
+    "quality1_binary": true,
+    "quality16_levels": 6
+  },
+  "five_colors": {
+    "pick_use_all_five": true,
+    "native_palette_sync": true,
+    "native_to_json": true,
+    "reload": true,
+    "hide_and_reopen_request": true
+  },
+  "success": true
+}
