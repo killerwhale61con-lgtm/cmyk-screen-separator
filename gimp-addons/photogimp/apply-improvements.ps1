@@ -44,14 +44,15 @@ if ($session -notmatch '\(dockable "gimp-palette-editor"') {
 } else { $nextSession=$session }
 if (-not (Test-Path -LiteralPath $colorsFile)) {throw '既存の五色JSONがありません。'}
 $colors=([IO.File]::ReadAllText($colorsFile)|ConvertFrom-Json).colors
-if ($colors.Count -ne 5) {throw '五色JSONが不正です。'}
+if ($colors.Count -notin @(5,6)) {throw '色JSONが不正です（5色または6色が必要）。'}
+if ($colors.Count -eq 5) {$colors+=,@(1,1,1,1)}
 # Gegl.Color.get_rgba is linear RGB. GPL stores nonlinear sRGB byte values.
 function Convert-ToSrgbByte([double]$v) {
     if ($v -le 0.0031308) {$v=12.92*$v} else {$v=1.055*[Math]::Pow($v,1.0/2.4)-0.055}
     return [int][Math]::Round([Math]::Min(1,[Math]::Max(0,$v))*255)
 }
 $palette='GIMP Palette'+"`n"+'Name: PhotoGIMP 五色スロット'+"`n"+'Columns: 1'+"`n"+'# Managed five-color dock palette'+"`n"
-for($i=0;$i -lt 5;$i++) {
+for($i=0;$i -lt 6;$i++) {
     $c=$colors[$i]
     $palette+=('{0} {1} {2} 色 {3}' -f (Convert-ToSrgbByte $c[0]),(Convert-ToSrgbByte $c[1]),(Convert-ToSrgbByte $c[2]),($i+1))+"`n"
 }

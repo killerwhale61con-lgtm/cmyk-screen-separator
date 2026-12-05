@@ -1,0 +1,9 @@
+{
+  "gimp": "3.2.8",
+  "menu_paths": [
+    "<Image>/Windows"
+  ],
+  "label": "六色パレット：色編集・スポイト…",
+  "registered": true,
+  "legacy_separation_menu_removed": true
+}

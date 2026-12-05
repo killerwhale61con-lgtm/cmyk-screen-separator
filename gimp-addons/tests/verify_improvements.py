@@ -60,7 +60,7 @@ try:
     assert state.exists()
     foreground=Gimp.context_get_foreground()
     try:
-        for index in range(5):
+        for index in range(6):
             c=Gegl.Color.new('black'); c.set_rgba(.1*index,.2,.7,1)
             panel.picked(None,c,index); panel.use(None,index)
             assert max(abs(a-b) for a,b in zip(c.get_rgba(),Gimp.context_get_foreground().get_rgba()))<1e-6
@@ -72,7 +72,7 @@ try:
         assert restored.colors==panel.colors
         report['five_colors']={'pick_use_all_five':True,'native_palette_sync':True,'native_to_json':True,'reload':True}
         panel.show()
-        assert len(panel.areas)==5
+        assert len(panel.areas)==6
         panel.close()
         assert panel.closed and not panel.window.get_visible()
         panel.request_path.write_text('test-reopen')

@@ -1,0 +1,11 @@
+{
+  "gimp": "3.2.8",
+  "success": true,
+  "six_native_colors_preserved": true,
+  "legacy_json_migrated": true,
+  "all_six_editor_updates": true,
+  "native_palette_bidirectional": true,
+  "sixth_picker": true,
+  "persistence": true,
+  "hide_reopen": true
+}

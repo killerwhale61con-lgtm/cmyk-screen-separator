@@ -1,0 +1,15 @@
+{
+  "date_jst": "2026-12-06",
+  "version": "3.0.0",
+  "installed_source_sha256": "38C761DB5D2260BB60EC2F4D12B03A558A2B8AF0D83C9955D1CFAAE340FA3433",
+  "installed_source_matches_repo": true,
+  "ui_layout": "six rows at top; screen picker to right of each row; native GimpUi.ColorSelection below",
+  "isolated_ui_visually_verified": true,
+  "sixth_picker_real_screen_click_verified": true,
+  "isolated_menu_registration_verified": true,
+  "live_restart_verified": false,
+  "restart_blocker": "An unsaved four-layer image is open. User was asked to save the XCF and exit GIMP; restart not forced.",
+  "legacy_menu_change": "Move existing linked procedure from color separation menu to Windows; keep synchronization backend.",
+  "user_profile_backup": "backup-palette-layout-20261206 (local only)",
+  "existing_separation_source_modified": false
+}
