@@ -26,9 +26,9 @@ GIMPのウェルカム画面でバージョン3.2.8を確認した。実メニ�
 - 同ダイアログで「終了時にキーボードショートカットを保存する」がオンであることを確認。
 - 使用中のユーザー設定: `${USERPROFILE}\AppData\Roaming\GIMP\3.2\shortcutsrc`
 - インストール先の配布設定やPhotoGIMP本体は変更しない。
-- 初回バックアップ: このフォルダーの `shortcutsrc.before`
+- 初回バックアップ: `../photogimp/backups/shortcutsrc.before-left-hand-20261205`
 - 初回バックアップSHA-256: `DA3E19BC3BA8F8AAD76F46CEA6EABF5DF1A8E25A21110D2D4C0E7741ABBF8E84`
-- 再適用用の `apply-shortcuts.ps1` は、GIMP終了後に対象2アクションだけを書き換える。書き換え直前のファイルを日時付きで隣にバックアップし、候補キーが別アクションへ割り当てられていたら停止する。
+- 再適用用の `../photogimp/apply-left-hand-shortcuts.ps1` は、GIMP終了後に対象2アクションだけを書き換える。書き換え直前のファイルを日時付きで隣にバックアップし、候補キーが別アクションへ割り当てられていたら停止する。
 - 通常更新から分離するためユーザープロファイルへ保存する。ただしPhotoGIMPを同じ設定フォルダーへ再コピーすると上書きされ得る。再導入後は他の設定を含むスナップショット全体を戻さず、このスクリプトで2項目だけ再適用する。将来バージョンではaction IDと重複を再確認する。
 
 ## 動作確認
@@ -67,3 +67,7 @@ GIMPのウェルカム画面でバージョン3.2.8を確認した。実メニ�
 
 
 GitHub保存時の既存shortcutsrcとの差分は対象2行と、実機で生成された未割り当てのコメント行 `# (action "windows-display-0001")` だけ。既存の有効な他の割り当ては一致する。
+
+## 保存結果
+
+設定・バックアップ・再適用スクリプト・本記録・検証JSONの5ファイルをmainへ保存し、GitHubから読み戻して内容一致を確認した。設定を保存したコミット: https://github.com/killerwhale61con-lgtm/cmyk-screen-separator/commit/7fca364effa4bea34f640742e4a9ccee7f6c3ed3 。既存先頭SHAの一致を条件に、強制更新なしで保存した。
