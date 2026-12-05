@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-05",
+  "environment": "Windows / GIMP 3.2.8 / PhotoGIMP",
+  "checks": {
+    "plugin_startup": "observed",
+    "hide_on_other_application_and_restore_on_gimp": "user-confirmed",
+    "color_button_click": "user-confirmed",
+    "color_selection_then_alt_backspace_fill": "user-confirmed",
+    "installed_source_matches_archived_source": true
+  },
+  "implementation": {
+    "visibility_poll_interval_ms": 150,
+    "active_processes": "parent GIMP process or this palette process",
+    "color_selection": "set GIMP foreground, then restore keyboard input to GIMP",
+    "changes_to_gimp_executable_or_shortcut_bindings": false
+  },
+  "limitations": [
+    "Floating window, not an embedded toolbox widget",
+    "Screen picker captures displayed screen colors",
+    "Automatic desktop visibility and focus restoration target Windows"
+  ]
+}
