@@ -1,0 +1,26 @@
+{
+  "date_jst": "2026-12-05",
+  "gimp_version": "3.2.8",
+  "environment": "Windows Store GIMP / PhotoGIMP",
+  "profile": "%APPDATA%/GIMP/3.2/shortcutsrc",
+  "changes": [
+    {"action": "tools-by-color-select", "label_ja": "色域の選択", "before": "Shift+O", "after": "Shift+A"},
+    {"action": "tools-free-select", "label_ja": "自由選択", "before": "L", "after": "Shift+Z"}
+  ],
+  "candidate_conflicts_in_active_and_documented_default_bindings": [],
+  "only_two_action_lines_changed": true,
+  "before_sha256": "DA3E19BC3BA8F8AAD76F46CEA6EABF5DF1A8E25A21110D2D4C0E7741ABBF8E84",
+  "after_sha256": "9F39E9A6C75F7C1342272D4F0B7404F8A801BFD4058461443021FC3173E9B45E",
+  "checks": {
+    "shift_a_selects_red_color_region": "passed: visual UI observation",
+    "shift_z_creates_triangle_free_selection": "passed: visual UI observation; Enter commits",
+    "test_image_returned_to_clean_state_without_saving": true,
+    "normal_exit_completed": true,
+    "shortcutsrc_unchanged_after_normal_exit": true,
+    "second_launch_menu_shows_both_new_bindings": true
+  },
+  "backup": "%APPDATA%/GIMP/3.2/shortcutsrc.backup-left-hand-20261205-102220219",
+  "repository": "killerwhale61con-lgtm/cmyk-screen-separator",
+  "branch": "main",
+  "base_commit": "639717197cb0dcfdda7c80bb00787482765ddbda"
+}
