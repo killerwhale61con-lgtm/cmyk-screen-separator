@@ -1,4 +1,4 @@
-param([switch]$ConfigureToolbox,[switch]$ConfigureFiveColorDock)
+param([switch]$ConfigureToolbox,[switch]$ConfigureFiveColorDock,[switch]$ConfigureNativePicker)
 $ErrorActionPreference = 'Stop'
 if (@(Get-Process -Name 'gimp','gimp-3','gimp-3.2' -ErrorAction SilentlyContinue).Count -gt 0) {
     throw '作業を保存してGIMPを終了してから実行してください。'
@@ -37,4 +37,7 @@ if ($ConfigureToolbox) {
 Write-Output 'GIMPを通常のWindowsアプリとして起動してください。PhotoGIMPの配置と保存色は自動で上書きしません。'
 if ($ConfigureFiveColorDock) {
     & (Join-Path $PSScriptRoot 'photogimp/apply-improvements.ps1') -ProfileRoot $profileRoot
+}
+if ($ConfigureNativePicker) {
+    & (Join-Path $PSScriptRoot 'photogimp/configure-native-picker.ps1') -ProfileRoot $profileRoot
 }

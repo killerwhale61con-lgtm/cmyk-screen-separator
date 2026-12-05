@@ -45,13 +45,14 @@ try:
         result=list(struct.iter_unpack('=dddd',pixels(output)))
         assert all(a[3]==b[3] for a,b in zip(original,result))
         assert all(abs(b[0]-b[1])<1e-6 and abs(b[1]-b[2])<1e-6 for b in result)
-        assert set(round(b[0],5) for b in result if b[3]>0).issubset({0,1})
+        default_levels=set(round(b[0],5) for b in result if b[3]>0)
+        assert len(default_levels)>2
         quality=m['grayscale_screen'](im,src,7,16,45)
         levels=set(round(b[0],4) for b in struct.iter_unpack('=dddd',pixels(quality)) if b[3]>0)
         assert len(levels)>2
         report[str(precision)]={'source_unchanged':True,'selection_unchanged':True,
             'intrinsic_alpha_exact':True,'selection_mask':True,'offset_size_ppi_unchanged':True,
-            'foreground_unchanged':True,'quality1_binary':True,'quality16_levels':len(levels)}
+            'foreground_unchanged':True,'default_quality':128,'quality128_levels':len(default_levels),'quality16_levels':len(levels)}
         im.delete()
     slots=runpy.run_path(str(ROOT/'plug-ins/five-color-slots/five-color-slots.py'),run_name='test')
     state=Path(tempfile.mkdtemp())/'slots.json'
@@ -62,24 +63,17 @@ try:
     try:
         for index in range(6):
             c=Gegl.Color.new('black'); c.set_rgba(.1*index,.2,.7,1)
-            panel.picked(None,c,index); panel.use(None,index)
-            assert max(abs(a-b) for a,b in zip(c.get_rgba(),Gimp.context_get_foreground().get_rgba()))<1e-6
-            assert max(abs(a-b) for a,b in zip(c.get_rgba(),palette.get_entry_color(index).get_rgba()))<1e-6
+            palette.set_entry_color(index,c)
+            panel.sync_palette()
+            assert max(abs(a-b) for a,b in zip(c.get_rgba(),panel.color(index).get_rgba()))<1e-6
         palette.set_entry_color(2,Gegl.Color.new('red'))
         panel.sync_palette()
         assert panel.colors[2]==list(palette.get_entry_color(2).get_rgba())
         restored=slots['Slots'](state)
         assert restored.colors==panel.colors
-        report['five_colors']={'pick_use_all_five':True,'native_palette_sync':True,'native_to_json':True,'reload':True}
-        panel.show()
-        assert len(panel.areas)==6
-        panel.close()
-        assert panel.closed and not panel.window.get_visible()
-        panel.request_path.write_text('test-reopen')
-        panel.sync_palette()
-        assert not panel.closed and panel.window.get_visible()
-        panel.close()
-        report['five_colors']['hide_and_reopen_request']=True
+        assert not hasattr(panel,'show')
+        assert not hasattr(panel,'window')
+        report['native_palette']={'six_native_colors_synced':True,'native_to_json':True,'reload':True,'independent_ui_removed':True}
     finally:Gimp.context_set_foreground(foreground)
     report['success']=True
 except Exception:

@@ -57,7 +57,7 @@ try:
   assert all(x+y==255 for x,y in zip(a,b))
   filt=Gimp.DrawableFilter.new(original,'gegl:newsprint','参照')
   cfg=filt.get_config()
-  for k,v in {'color-model':'black-on-white','pattern':'circle','period':7.,'angle':angle,'aa-samples':1,'turbulence':0.,'blocksize':-1.,'angleboost':0.}.items(): cfg.set_property(k,v)
+  for k,v in {'color-model':'black-on-white','pattern':'circle','period':7.,'angle':angle,'aa-samples':128,'turbulence':0.,'blocksize':-1.,'angleboost':0.}.items(): cfg.set_property(k,v)
   filt.update(); original.merge_filter(filt)
   expected=bytes(original.get_buffer().get(rect,1,"Y' u8",Gegl.AbyssPolicy.NONE))
   generated=bytes(actual.get_buffer().get(rect,1,"Y' u8",Gegl.AbyssPolicy.NONE))

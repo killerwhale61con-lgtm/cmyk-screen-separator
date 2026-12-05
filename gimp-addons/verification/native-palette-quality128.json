@@ -1,0 +1,60 @@
+{
+  "gimp": "3.2.8",
+  "independent_ui_procedure_absent": true,
+  "native_backend_registered": true,
+  "grayscale_pdb_quality_default": 128,
+  "cmyk_actual_filter_settings": [
+    {
+      "color-model": "black-on-white",
+      "pattern": "circle",
+      "period": 7.0,
+      "angle": 45.0,
+      "aa-samples": 128,
+      "turbulence": 0.0,
+      "blocksize": -1.0,
+      "angleboost": 0.0
+    },
+    {
+      "color-model": "black-on-white",
+      "pattern": "circle",
+      "period": 7.0,
+      "angle": 75.0,
+      "aa-samples": 128,
+      "turbulence": 0.0,
+      "blocksize": -1.0,
+      "angleboost": 0.0
+    },
+    {
+      "color-model": "black-on-white",
+      "pattern": "circle",
+      "period": 7.0,
+      "angle": 0.0,
+      "aa-samples": 128,
+      "turbulence": 0.0,
+      "blocksize": -1.0,
+      "angleboost": 0.0
+    },
+    {
+      "color-model": "black-on-white",
+      "pattern": "circle",
+      "period": 7.0,
+      "angle": 45.0,
+      "aa-samples": 128,
+      "turbulence": 0.0,
+      "blocksize": -1.0,
+      "angleboost": 0.0
+    }
+  ],
+  "success": true,
+  "live_restart_no_independent_window": true,
+  "native_picker_first_button_observed": true,
+  "native_palette_color_dialog_picker_observed": true,
+  "picker_shortcut_photogimp": "I",
+  "custom_ui_embedded_in_native_dock": false,
+  "installed_sha256": {
+    "screen-separation": "B5613E5AC4A83803789835A4E298977C10237618068C17B28C6C8362C1A2C611",
+    "five-color-slots": "02BA79572CB48006B9E3824B6AE898CC101F54E328FF88AF134A7D72BF82589B"
+  },
+  "all_existing_tools_preserved": true,
+  "live_grayscale_dialog_quality128_observed": true
+}

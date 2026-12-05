@@ -7,7 +7,8 @@
     "selection_mask": true,
     "offset_size_ppi_unchanged": true,
     "foreground_unchanged": true,
-    "quality1_binary": true,
+    "default_quality": 128,
+    "quality128_levels": 6,
     "quality16_levels": 6
   },
   "200": {
@@ -17,7 +18,8 @@
     "selection_mask": true,
     "offset_size_ppi_unchanged": true,
     "foreground_unchanged": true,
-    "quality1_binary": true,
+    "default_quality": 128,
+    "quality128_levels": 6,
     "quality16_levels": 6
   },
   "650": {
@@ -27,7 +29,8 @@
     "selection_mask": true,
     "offset_size_ppi_unchanged": true,
     "foreground_unchanged": true,
-    "quality1_binary": true,
+    "default_quality": 128,
+    "quality128_levels": 6,
     "quality16_levels": 6
   },
   "750": {
@@ -37,15 +40,15 @@
     "selection_mask": true,
     "offset_size_ppi_unchanged": true,
     "foreground_unchanged": true,
-    "quality1_binary": true,
+    "default_quality": 128,
+    "quality128_levels": 6,
     "quality16_levels": 6
   },
-  "five_colors": {
-    "pick_use_all_five": true,
-    "native_palette_sync": true,
+  "native_palette": {
+    "six_native_colors_synced": true,
     "native_to_json": true,
     "reload": true,
-    "hide_and_reopen_request": true
+    "independent_ui_removed": true
   },
   "success": true
 }

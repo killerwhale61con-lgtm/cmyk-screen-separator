@@ -163,7 +163,7 @@ def newsprint(layer, angle):
     filt = Gimp.DrawableFilter.new(layer, 'gegl:newsprint', '新聞印刷')
     cfg = filt.get_config()
     settings = {'color-model':'black-on-white', 'pattern':'circle',
-                'period':7.0, 'angle':angle, 'aa-samples':1,
+                'period':7.0, 'angle':angle, 'aa-samples':128,
                 'turbulence':0.0, 'blocksize':-1.0, 'angleboost':0.0}
     for key, value in settings.items(): cfg.set_property(key, value)
     for key, value in settings.items():
@@ -243,7 +243,7 @@ def cmyk_separate(image, width, height, ppi, directory, show=True):
         if tmp is not None: tmp.delete()
         shutil.rmtree(stage)
 
-def grayscale_screen(image, source, period=7.0, quality=1, angle=45.0):
+def grayscale_screen(image, source, period=7.0, quality=128, angle=45.0):
     """Process an isolated copy, insert only on success; selection becomes a mask.
 
     No changes to source pixels, visibility, selection, dimensions or resolution.
@@ -329,7 +329,7 @@ def grayscale_dialog():
     dialog.get_content_area().add(grid)
     spins=[]
     for row,(label,lo,hi,value) in enumerate([
-            ('周期（px）',1,200,7),('品質（AAサンプル数）',1,128,1),
+            ('周期（px）',1,200,7),('品質（AAサンプル数）',1,128,128),
             ('角度（度）',-180,180,45)]):
         spin=Gtk.SpinButton.new_with_range(lo,hi,1)
         spin.set_value(value)
@@ -337,11 +337,11 @@ def grayscale_dialog():
         grid.attach(spin,1,row,1,1)
         spins.append(spin)
     def preset(button):
-        for spin,value in zip(spins,[7,16,45]): spin.set_value(value)
-    button=Gtk.Button(label='比較用：周期7・品質16・45°')
+        for spin,value in zip(spins,[7,128,45]): spin.set_value(value)
+    button=Gtk.Button(label='標準に戻す：周期7・品質128・45°')
     button.connect('clicked',preset)
     grid.attach(button,0,3,2,1)
-    grid.attach(Gtk.Label(label='円形・黒／白。選択範囲は結果のマスクに使用。\n元レイヤーと選択範囲を保持します。前景色は変更しません。\n100%表示で評価してください。品質1は輪郭が二値になります。',xalign=0),0,4,2,1)
+    grid.attach(Gtk.Label(label='円形・黒／白。選択範囲は結果のマスクに使用。\n元レイヤーと選択範囲を保持します。前景色は変更しません。\n標準品質128。100%表示で評価してください。',xalign=0),0,4,2,1)
     dialog.show_all()
     response=dialog.run()
     values=(spins[0].get_value(),spins[1].get_value_as_int(),spins[2].get_value())
@@ -383,7 +383,7 @@ def cmyk_dialog(image):
     chooser = Gtk.FileChooserButton(title='JPEGの出力先', action=Gtk.FileChooserAction.SELECT_FOLDER)
     grid.attach(Gtk.Label(label='JPEGの出力先', xalign=0), 0, 4, 1, 1)
     grid.attach(chooser, 1, 4, 1, 1)
-    grid.attach(Gtk.Label(label='元画像を保持し、可視レイヤーを白地に統合した複製を処理します。\n周期7 px／円形／品質1　C45°・M75°・Y0°・K45°\nPPIのみの変更ではピクセル数は変わりません。', xalign=0), 0, 5, 2, 1)
+    grid.attach(Gtk.Label(label='元画像を保持し、可視レイヤーを白地に統合した複製を処理します。\n周期7 px／円形／品質128　C45°・M75°・Y0°・K45°\nPPIのみの変更ではピクセル数は変わりません。', xalign=0), 0, 5, 2, 1)
     dialog.show_all()
     response = dialog.run()
     result = ([s.get_value_as_int() for s in spins], chooser.get_filename())
@@ -443,7 +443,7 @@ class ScreenSeparation(Gimp.PlugIn):
         if mode == 'gray':
             flags = GObject.ParamFlags.READWRITE
             proc.add_double_argument('period','周期（px）','基準解像度での1周期の画素数',1,200,7,flags)
-            proc.add_int_argument('quality','品質','アンチエイリアスの平均サンプル数',1,128,1,flags)
+            proc.add_int_argument('quality','品質','アンチエイリアスの平均サンプル数',1,128,128,flags)
             proc.add_double_argument('angle','角度（度）','網点の回転角',-180,180,45,flags)
         if mode == 'cmyk':
             flags = GObject.ParamFlags.READWRITE
